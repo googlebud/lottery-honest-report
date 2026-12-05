@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Can AI beat the lottery? A fair test.</title>
+<meta name="description" content="62 prediction models, one exact fair-drum test. Spoiler: luck wins.">
+<style>
+:root{--bg:#0e0b1f;--card:#1a1536;--ink:#f4f1ff;--mute:#a9a2d0;--pink:#ff4fa3;--gold:#ffc83d;--teal:#2de2c5;--red:#ff6b6b;--line:#2c2552}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(1200px 600px at 70% -10%,#2a1d63 0,transparent 60%),var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+a{color:var(--teal)}main{max-width:980px;margin:0 auto;padding:0 20px 80px}
+.hero{padding:70px 0 30px;text-align:center;position:relative;overflow:hidden}
+.hero h1{font-size:clamp(34px,6vw,64px);line-height:1.05;margin:10px 0 14px;letter-spacing:-1px}
+.hero h1 span{background:linear-gradient(90deg,var(--pink),var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:var(--mute);max-width:620px;margin:0 auto;font-size:18px}
+.balls{display:flex;gap:10px;justify-content:center;margin:26px 0 8px;flex-wrap:wrap}
+.ball{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:20px;color:#1b1030;background:radial-gradient(circle at 30% 28%,#fff 0,var(--c) 55%);box-shadow:0 8px 20px #0007;animation:bob 3s ease-in-out infinite}
+.ball:nth-child(2){animation-delay:.3s}.ball:nth-child(3){animation-delay:.6s}.ball:nth-child(4){animation-delay:.9s}.ball:nth-child(5){animation-delay:1.2s}.ball:nth-child(6){animation-delay:1.5s}
+@keyframes bob{50%{transform:translateY(-12px) rotate(8deg)}}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin:30px 0}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+.tile b{display:block;font-size:40px;line-height:1.1}.tile small{color:var(--mute)}
+section{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:26px;margin:22px 0}
+h2{margin:0 0 6px;font-size:26px}.sub{color:var(--mute);margin:0 0 18px}
+button{background:linear-gradient(90deg,var(--pink),#ff8a4f);border:0;color:#fff;font-weight:700;font-size:16px;padding:12px 22px;border-radius:999px;cursor:pointer;box-shadow:0 6px 18px #ff4fa355}
+button:active{transform:scale(.97)}button.alt{background:#2c2552;box-shadow:none}
+.bars{display:grid;gap:3px;margin-top:16px}.row{display:grid;grid-template-columns:150px 1fr 54px;gap:8px;align-items:center;font-size:12px}
+.row .name{color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.track{position:relative;height:12px;background:#120e2b;border-radius:6px}.track::after{content:"";position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:#6b629f}
+.fill{position:absolute;top:0;bottom:0;border-radius:6px}.pos{background:var(--teal);left:50%}.neg{background:var(--red);right:50%}
+.best{box-shadow:0 0 12px var(--gold);background:var(--gold)!important}
+.verdict{font-size:20px;margin:16px 0 0}.verdict b{color:var(--gold)}
+.tally{display:flex;gap:18px;flex-wrap:wrap;margin-top:12px;color:var(--mute)}.tally b{color:var(--ink);font-size:22px}
+input[type=range]{width:100%;accent-color:var(--pink)}
+.big{font-size:44px;font-weight:800;color:var(--gold)}
+.dip{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+.note{color:var(--mute);font-size:13px}footer{text-align:center;color:var(--mute);font-size:13px;margin-top:40px}
+@media(max-width:560px){.row{grid-template-columns:90px 1fr 46px}}
+</style></head><body><main>
+<div class="hero">
+ <div class="balls" id="heroBalls"></div>
+ <h1>Can AI beat the <span>lottery?</span></h1>
+ <p>We gave <b id="nModels"></b> prediction models an exact, fair, multiple-testing-corrected exam. Then we let luck take the same one.</p>
+</div>
+<div class="tiles">
+ <div class="tile"><b id="t1"></b><small>models tested on real, frozen-before-the-draw predictions</small></div>
+ <div class="tile"><b id="t2" style="color:var(--teal)"></b><small>survive the false-discovery test</small></div>
+ <div class="tile"><b id="t3" style="color:var(--gold)"></b><small>best model's z-score (luck's typical best: <span id="t4"></span>)</small></div>
+ <div class="tile"><b id="t5"></b><small>draws needed to confirm even a small 5% edge</small></div>
+</div>
+
+<section><h2>🎰 The Luck Machine</h2>
+<p class="sub">Spin 62 pure coin-flip "models" on the same test. Does luck ever produce a star that looks as good as our best?</p>
+<button id="spin">Spin 62 random models</button> <button class="alt" id="spin100">Spin 100 times</button>
+<div class="verdict" id="spinVerdict">Press spin and watch luck cook up geniuses.</div>
+<div class="tally"><div>Spins<br><b id="sp">0</b></div><div>Luck matched or beat our best<br><b id="spw">0</b></div><div>Share of spins<br><b id="spp">-</b></div></div>
+<div class="bars" id="spinBars"></div></section>
+
+<section><h2>📊 The real leaderboard</h2>
+<p class="sub">Every model's z-score vs a fair drum (0 = chance). Gold = the best. Show only models with at least <b id="minN">1</b> evaluated draws:</p>
+<input type="range" id="nSlider" min="1" max="28" value="1"><div class="bars" id="realBars"></div>
+<p class="note">Tiny samples make wild scores: 5 draws gives a "genius" and it means nothing. Slide up to see the field collapse toward zero.</p></section>
+
+<section><h2>🎯 Pick your hit rate</h2>
+<p class="sub">How good would a model have to be? (Lotto 6/49: a fair drum matches 0.73 of your 6 numbers on average.)</p>
+<input type="range" id="hit" min="10" max="90" value="90"><div><span class="big" id="hitOut"></span></div>
+<p id="hitText" class="verdict"></p></section>
+
+<section><h2>🎲 Lucky dip (no AI, no lies)</h2>
+<p class="sub">A random 6/49 ticket. It has exactly the same chance as any "model's" ticket.</p>
+<button id="dip">Roll my numbers</button><div class="dip" id="dipOut"></div>
+<p class="note">Jackpot odds for 6/49 are 1 in 13,983,816 for every ticket, however it was chosen.</p></section>
+
+<section><h2>📚 Read the receipts</h2>
+<p><a href="honest_eval_report">Full honest evaluation report</a> · <a href="randomness_audit">Randomness audit of 6,000+ draws</a> · <a href="https://github.com/googlebud/lottery-honest-report">Repo</a></p>
+<p class="note">The audit found 0 of 24 structure tests significant after correction. One faint Ontario 49 hint is being watched on a locked holdout.</p></section>
+<footer>Updated 2026-12-04 · Research and education only. No method beats a fair drum. Please gamble responsibly.</footer>
+</main>
+<script>
+const D={"scores": [{"m": "model_omniscient_universal_master_engine", "n": 5, "z": 3.344}, {"m": "model_stubborn_adaptive_perfection_engine", "n": 5, "z": 3.344}, {"m": "model_seismic_cold_rupture_concentrated", "n": 7, "z": 1.034}, {"m": "model_enhanced_pattern_v2", "n": 28, "z": 0.942}, {"m": "model_modulo_residue_harmonic", "n": 1, "z": 0.756}, {"m": "model_rf_walkforward_ranker", "n": 1, "z": 0.756}, {"m": "model_xgboost_walkforward", "n": 1, "z": 0.756}, {"m": "model_seismic_elastic_rebound", "n": 28, "z": 0.691}, {"m": "model_gaussian_centroid_filter", "n": 7, "z": 0.527}, {"m": "model_neural_spectral_hybrid", "n": 7, "z": 0.527}, {"m": "model_hawkes_point_process", "n": 28, "z": 0.44}, {"m": "model_quantum_spillover", "n": 28, "z": 0.44}, {"m": "model_tri_scale_conditional_clique", "n": 5, "z": 0.321}, {"m": "model_positional_trend_velocity", "n": 6, "z": 0.295}, {"m": "model_split_recombination_synergy", "n": 6, "z": 0.295}, {"m": "model_b_70_20_10", "n": 28, "z": 0.189}, {"m": "model_copula_combinatorial", "n": 28, "z": 0.189}, {"m": "model_d_same_game", "n": 28, "z": 0.189}, {"m": "model_neural_sequence_ranker", "n": 28, "z": 0.189}, {"m": "model_random_seeded", "n": 28, "z": 0.189}, {"m": "model_recency_weighted", "n": 28, "z": 0.189}, {"m": "model_super_learner_stacking", "n": 28, "z": 0.189}, {"m": "model_bonus_cross_migration", "n": 7, "z": 0.02}, {"m": "model_weekend_spillover_cascade", "n": 7, "z": 0.02}, {"m": "model_bayesian_dirichlet", "n": 28, "z": -0.062}, {"m": "model_markov_spectral_resonance", "n": 28, "z": -0.062}, {"m": "model_triad_coverage_ensemble", "n": 28, "z": -0.062}, {"m": "model_concentrated_single_ticket_maximizer", "n": 5, "z": -0.284}, {"m": "model_game_adaptive_precision_engine", "n": 5, "z": -0.284}, {"m": "model_a_50_30_20", "n": 28, "z": -0.313}, {"m": "model_celestial_gravitational", "n": 28, "z": -0.313}, {"m": "model_hot_cold_split", "n": 28, "z": -0.313}, {"m": "model_thermodynamic_entropy", "n": 28, "z": -0.313}, {"m": "model_consecutive_adjacent_concentrated", "n": 7, "z": -0.486}, {"m": "model_immediate_repeat_echo", "n": 7, "z": -0.486}, {"m": "model_pareto_optimal_synergy", "n": 28, "z": -0.564}, {"m": "model_apex_hyper_fusion", "n": 1, "z": -0.787}, {"m": "model_bidirectional_walkforward_meta", "n": 1, "z": -0.787}, {"m": "model_boundary_drift_resolver", "n": 1, "z": -0.787}, {"m": "model_contrarian_surprise_crossover", "n": 1, "z": -0.787}, {"m": "model_entropy_gap_surprise", "n": 1, "z": -0.787}, {"m": "model_gbdt_walkforward_ranker", "n": 1, "z": -0.787}, {"m": "model_historical_trajectory_rag", "n": 1, "z": -0.787}, {"m": "model_ising_spin_glass_affinity", "n": 1, "z": -0.787}, {"m": "model_kalman_state_space", "n": 1, "z": -0.787}, {"m": "model_lag_autocorrelation_wavelet", "n": 1, "z": -0.787}, {"m": "model_lightgbm_walkforward", "n": 1, "z": -0.787}, {"m": "model_logistic_l2_walkforward", "n": 1, "z": -0.787}, {"m": "model_pagerank_transition_hub", "n": 1, "z": -0.787}, {"m": "model_spectral_fft_periodicity", "n": 1, "z": -0.787}, {"m": "model_svd_latent_factor", "n": 1, "z": -0.787}, {"m": "model_weibull_survival_hazard", "n": 1, "z": -0.787}, {"m": "model_adaptive_meta_ensemble", "n": 28, "z": -0.815}, {"m": "model_consensus_maximizer", "n": 28, "z": -0.815}, {"m": "model_ecological_niche", "n": 28, "z": -0.815}, {"m": "model_graph_network_centrality", "n": 28, "z": -0.815}, {"m": "model_cross_game_decade_series_migration", "n": 5, "z": -0.889}, {"m": "model_decile_rotation_concentrated", "n": 7, "z": -0.993}, {"m": "model_recent_30d", "n": 28, "z": -1.568}, {"m": "model_c_equal", "n": 28, "z": -1.818}, {"m": "model_positional_order_statistic_sequence", "n": 6, "z": -1.851}, {"m": "model_wave_ebb_flow", "n": 28, "z": -2.32}], "survivors": 0, "bestZ": 3.344, "nullMean": 2.555, "need5": 3853};
+const $=id=>document.getElementById(id);const fmt=z=>(z>0?'+':'')+z.toFixed(2);
+const COL=['#ff4fa3','#ffc83d','#2de2c5','#7aa2ff','#ff8a4f','#c58bff'];
+function ball(n,i){const d=document.createElement('div');d.className='ball';d.style.setProperty('--c',COL[i%COL.length]);d.textContent=n;return d}
+function dip(el,k=6,N=49){el.innerHTML='';const s=new Set();while(s.size<k)s.add(1+Math.floor(Math.random()*N));[...s].sort((a,b)=>a-b).forEach((n,i)=>el.appendChild(ball(n,i)))}
+dip($('heroBalls'));setInterval(()=>dip($('heroBalls')),4000);
+$('nModels').textContent=D.scores.length;$('t1').textContent=D.scores.length;$('t2').textContent=D.survivors;
+$('t3').textContent=fmt(D.bestZ);$('t4').textContent=fmt(D.nullMean);$('t5').textContent=D.need5.toLocaleString();
+function bars(el,list,best,max=4){el.innerHTML='';list.forEach(s=>{const w=Math.min(50,Math.abs(s.z)/max*50);const r=document.createElement('div');r.className='row';
+ r.innerHTML=`<div class="name" title="${s.m}">${s.m.replace('model_','')}</div><div class="track"><div class="fill ${s.z>=0?'pos':'neg'}${s===best?' best':''}" style="width:${w}%"></div></div><div>${fmt(s.z)}</div>`;el.appendChild(r)})}
+function norm(){let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
+let sp=0,spw=0;
+function spin(times=1){let last;for(let t=0;t<times;t++){const arr=Array.from({length:D.scores.length},(_,i)=>({m:'coin_flip_'+(i+1),z:norm()})).sort((a,b)=>b.z-a.z);sp++;if(arr[0].z>=D.bestZ)spw++;last=arr}
+ bars($('spinBars'),last.slice(0,8),last[0]);$('sp').textContent=sp;$('spw').textContent=spw;$('spp').textContent=(100*spw/sp).toFixed(0)+'%';
+ $('spinVerdict').innerHTML=`Best of ${last.length} coin-flips: <b>${fmt(last[0].z)}</b>. Our best "AI": <b>${fmt(D.bestZ)}</b>.`}
+$('spin').onclick=()=>spin(1);$('spin100').onclick=()=>spin(100);
+function real(){const m=+$('nSlider').value;$('minN').textContent=m;const l=D.scores.filter(s=>s.n>=m);
+ if(!l.length){$('realBars').innerHTML='<p class="note">No models have that many draws yet.</p>';return}
+ bars($('realBars'),l.slice(0,24),l[0])}
+$('nSlider').oninput=real;real();
+function hit(){const f=+$('hit').value/100;const mean=6*6/49,need=6*f;const x=need/mean;$('hitOut').textContent=Math.round(f*100)+'% of your numbers';
+ $('hitText').innerHTML=`That's ${need.toFixed(1)} of 6 numbers per ticket: <b>${x.toFixed(1)}×</b> what a fair drum gives (${mean.toFixed(2)}). Our best verified lift is a few percent, on a good day.`}
+$('hit').oninput=hit;hit();$('dip').onclick=()=>dip($('dipOut'));dip($('dipOut'));spin(1);
+</script></body></html>
