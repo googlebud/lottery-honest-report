@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Randomness audit | Can AI beat the lottery?</title>
+<style>
+
+:root{--bg:#0e0b1f;--card:#1a1536;--ink:#f4f1ff;--mute:#a9a2d0;--pink:#ff4fa3;--gold:#ffc83d;--teal:#2de2c5;--red:#ff6b6b;--line:#2c2552}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(1200px 600px at 70% -10%,#2a1d63 0,transparent 60%),var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+a{color:var(--teal)}main{max-width:980px;margin:0 auto;padding:0 20px 80px}
+.hero{padding:70px 0 30px;text-align:center;position:relative;overflow:hidden}
+.hero h1{font-size:clamp(34px,6vw,64px);line-height:1.05;margin:10px 0 14px;letter-spacing:-1px}
+.hero h1 span{background:linear-gradient(90deg,var(--pink),var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:var(--mute);max-width:620px;margin:0 auto;font-size:18px}
+.balls{display:flex;gap:10px;justify-content:center;margin:26px 0 8px;flex-wrap:wrap}
+.ball{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:20px;color:#1b1030;background:radial-gradient(circle at 30% 28%,#fff 0,var(--c) 55%);box-shadow:0 8px 20px #0007;animation:bob 3s ease-in-out infinite}
+.ball:nth-child(2){animation-delay:.3s}.ball:nth-child(3){animation-delay:.6s}.ball:nth-child(4){animation-delay:.9s}.ball:nth-child(5){animation-delay:1.2s}.ball:nth-child(6){animation-delay:1.5s}
+@keyframes bob{50%{transform:translateY(-12px) rotate(8deg)}}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin:30px 0}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+.tile b{display:block;font-size:40px;line-height:1.1}.tile small{color:var(--mute)}
+section{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:26px;margin:22px 0}
+h2{margin:0 0 6px;font-size:26px}.sub{color:var(--mute);margin:0 0 18px}
+button{background:linear-gradient(90deg,var(--pink),#ff8a4f);border:0;color:#fff;font-weight:700;font-size:16px;padding:12px 22px;border-radius:999px;cursor:pointer;box-shadow:0 6px 18px #ff4fa355}
+button:active{transform:scale(.97)}button.alt{background:#2c2552;box-shadow:none}
+.bars{display:grid;gap:3px;margin-top:16px}.row{display:grid;grid-template-columns:150px 1fr 54px;gap:8px;align-items:center;font-size:12px}
+.row .name{color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.track{position:relative;height:12px;background:#120e2b;border-radius:6px}.track::after{content:"";position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:#6b629f}
+.fill{position:absolute;top:0;bottom:0;border-radius:6px}.pos{background:var(--teal);left:50%}.neg{background:var(--red);right:50%}
+.best{box-shadow:0 0 12px var(--gold);background:var(--gold)!important}
+.verdict{font-size:20px;margin:16px 0 0}.verdict b{color:var(--gold)}
+.tally{display:flex;gap:18px;flex-wrap:wrap;margin-top:12px;color:var(--mute)}.tally b{color:var(--ink);font-size:22px}
+input[type=range]{width:100%;accent-color:var(--pink)}
+.big{font-size:44px;font-weight:800;color:var(--gold)}
+.dip{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+.note{color:var(--mute);font-size:13px}footer{text-align:center;color:var(--mute);font-size:13px;margin-top:40px}
+@media(max-width:560px){.row{grid-template-columns:90px 1fr 46px}}
+
+nav{display:flex;justify-content:space-between;align-items:center;padding:22px 0 6px;flex-wrap:wrap;gap:10px}
+nav .brand{font-weight:800;text-decoration:none;color:var(--ink)}nav .brand span{color:var(--pink)}
+nav .links a{margin-left:16px;text-decoration:none;color:var(--mute)}nav .links a:hover,nav .links a.on{color:var(--gold)}
+article{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:30px;margin:18px 0}
+article h1{font-size:clamp(28px,5vw,44px);line-height:1.1;margin:0 0 6px;background:linear-gradient(90deg,var(--pink),var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
+article h2{margin:30px 0 8px;font-size:24px;border-bottom:1px solid var(--line);padding-bottom:6px}
+article p,article li{color:#d9d4f2}article strong{color:var(--gold)}
+article code{background:#120e2b;padding:2px 6px;border-radius:6px;color:var(--teal)}
+blockquote{margin:16px 0;padding:12px 16px;border-left:4px solid var(--gold);background:#241c4d;border-radius:0 12px 12px 0}
+blockquote p{margin:0}.tablewrap{overflow-x:auto;margin:14px 0;border:1px solid var(--line);border-radius:14px}
+table{border-collapse:collapse;width:100%;font-size:13px;min-width:560px}
+th{background:#241c4d;color:var(--gold);text-align:left;padding:9px 12px;white-space:nowrap}
+td{padding:8px 12px;border-top:1px solid var(--line);color:#d9d4f2}tr:nth-child(even) td{background:#17122f}
+tr:hover td{background:#2c2552}td:first-child{color:var(--ink);font-weight:600}
+td.pos{color:var(--teal);font-weight:700}td.neg{color:var(--red)}
+</style></head><body><main>
+<nav><a class="brand" href="./">🎰 Can AI beat the <span>lottery?</span></a>
+<div class="links"><a href="./">Home</a><a href="honest_eval_report" class="">Honest report</a><a href="randomness_audit" class="on">Randomness audit</a>
+<a href="https://github.com/googlebud/lottery-honest-report">Repo</a></div></nav>
+<article>
+<h1>Randomness Audit (is there anything to predict?)</h1>
+<p>Monte-Carlo p-values vs 3000 simulated fair-drum histories of identical shape. Holm-adjusted across all tests.</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th style="text-align: left;">Game</th>
+<th style="text-align: right;">Draws</th>
+<th style="text-align: left;">Test</th>
+<th style="text-align: right;">p (raw)</th>
+<th style="text-align: right;">p (Holm)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">max</td>
+<td style="text-align: right;">767</td>
+<td style="text-align: left;">freq</td>
+<td style="text-align: right;">0.9047</td>
+<td style="text-align: right;">1.000</td>
+</tr>
+<tr>
+<td style="text-align: left;">max</td>
+<td style="text-align: right;">767</td>
+<td style="text-align: left;">weekday</td>
+<td style="text-align: right;">0.8907</td>
+<td style="text-align: right;">1.000</td>
+</tr>
+<tr>
+<td style="text-align: left;">max</td>
+<td style="text-align: right;">767</td>
+<td style="text-align: left;">serial</td>
+<td style="text-align: right;">0.4259</td>
+<td style="text-align: right;">1.000</td>
+</tr>
+<tr>
+<td style="text-align: left;">max</td>
+<td style="text-align: right;">767</td>
+<td style="text-align: left;">pairs</td>
+<td style="text-align: right;">0.0457</td>
+<td style="text-align: right;">0.913</td>
+</tr>
+<tr>
+<td style="text-align: left;">max</td>
+<td style="text-align: right;">767</td>
+<td style="text-align: left;">sum</td>
+<td style="text-align: right;">0.5725</td>
+<td style="text-align: right;">1.000</td>
+</tr>
+<tr>
+<td style="text-align: left;">max</td>
+<td style="text-align: right;">767</td>
+<td style="text-align: left;">hotcold</td>
+<td style="text-align: right;">0.1376</td>
+<td style="text-align: right;">1.000</td>
+</tr>
+<tr>
+<td style="text-align: left;">649</td>
+<td style="text-align: right;">2907</td>
+<td style="text-align: left;">freq</td>
+<td style="text-align: right;">0.1709</td>
+<td style="text-align: right;">1.000</td>
+</tr>
+<tr>
+<td style="text-align: left;">649</td>
+<td style="text-align: right;">2907</td>
+<td style="text-align: left;">weekday</td>
+<td style="text-align: right;">0.3269</td>
+<td style="text-align: right;">1.000</td>
+</tr>
+<tr>
+<td style="text-align: left;">649</td>
+<td style="text-align: right;">2907</td>
+<td style="text-align: left;">serial</td>
+<td style="text-align: right;">0.5755</td>
+<td style="text-align: right;">1.000</td>
+</tr>
+<tr>
+<td style="text-align: left;">649</td>
+<td style="text-align: right;">2907</td>
+<td style="text-align: left;">pairs</td>
+<td style="text-align: right;">0.4305</td>
+<td style="text-align: right;">1.000</td>
+</tr>
+<tr>
+<td style="text-align: left;">649</td>
+<td style="text-align: right;">2907</td>
+<td style="text-align: left;">sum</td>
+<td style="text-align: right;">0.0180</td>
+<td style="text-align: right;">0.396</td>
+</tr>
+<tr>
+<td style="text-align: left;">649</td>
+<td style="text-align: right;">2907</td>
+<td style="text-align: left;">hotcold</td>
+<td style="text-align: right;">0.2959</td>
+<td style="text-align: right;">1.000</td>
+</tr>
+<tr>
+<td style="text-align: left;">ontario49</td>
+<td style="text-align: right;">1736</td>
+<td style="text-align: left;">freq</td>
+<td style="text-align: right;">0.0080</td>
+<td style="text-align: right;">0.184</td>
+</tr>
+<tr>
+<td style="text-align: left;">ontario49</td>
+<td style="text-align: right;">1736</td>
+<td style="text-align: left;">weekday</td>
+<td style="text-align: right;">0.0043</td>
+<td style="text-align: right;">0.104</td>
+</tr>
+<tr>
+<td style="text-align: left;">ontario49</td>
+<td style="text-align: right;">1736</td>
+<td style="text-align: left;">serial</td>
+<td style="text-align: right;">0.3056</td>
+<td style="text-align: right;">1.000</td>
+</tr>
+<tr>
+<td style="text-align: left;">ontario49</td>
+<td style="text-align: right;">1736</td>
+<td style="text-align: left;">pairs</td>
+<td style="text-align: right;">0.0293</td>
+<td style="text-align: right;">0.616</td>
+</tr>
+<tr>
+<td style="text-align: left;">ontario49</td>
+<td style="text-align: right;">1736</td>
+<td style="text-align: left;">sum</td>
+<td style="text-align: right;">0.8394</td>
+<td style="text-align: right;">1.000</td>
+</tr>
+<tr>
+<td style="text-align: left;">ontario49</td>
+<td style="text-align: right;">1736</td>
+<td style="text-align: left;">hotcold</td>
+<td style="text-align: right;">0.1170</td>
+<td style="text-align: right;">1.000</td>
+</tr>
+<tr>
+<td style="text-align: left;">grand</td>
+<td style="text-align: right;">1006</td>
+<td style="text-align: left;">freq</td>
+<td style="text-align: right;">0.6521</td>
+<td style="text-align: right;">1.000</td>
+</tr>
+<tr>
+<td style="text-align: left;">grand</td>
+<td style="text-align: right;">1006</td>
+<td style="text-align: left;">weekday</td>
+<td style="text-align: right;">0.7221</td>
+<td style="text-align: right;">1.000</td>
+</tr>
+<tr>
+<td style="text-align: left;">grand</td>
+<td style="text-align: right;">1006</td>
+<td style="text-align: left;">serial</td>
+<td style="text-align: right;">0.3702</td>
+<td style="text-align: right;">1.000</td>
+</tr>
+<tr>
+<td style="text-align: left;">grand</td>
+<td style="text-align: right;">1006</td>
+<td style="text-align: left;">pairs</td>
+<td style="text-align: right;">0.9700</td>
+<td style="text-align: right;">1.000</td>
+</tr>
+<tr>
+<td style="text-align: left;">grand</td>
+<td style="text-align: right;">1006</td>
+<td style="text-align: left;">sum</td>
+<td style="text-align: right;">0.6245</td>
+<td style="text-align: right;">1.000</td>
+</tr>
+<tr>
+<td style="text-align: left;">grand</td>
+<td style="text-align: right;">1006</td>
+<td style="text-align: left;">hotcold</td>
+<td style="text-align: right;">0.1889</td>
+<td style="text-align: right;">1.000</td>
+</tr>
+</tbody>
+</table></div>
+<p>Tests run: 24. Significant after Holm (&lt;0.05): <strong>0</strong> [].</p>
+<p>Under a fair drum about 5% of raw p-values fall below 0.05 by chance (expected 1.2); observed raw&lt;0.05: 5.</p>
+</article>
+<footer>Updated 2026-12-04 · Research and education only. No method beats a fair drum.</footer>
+</main></body></html>
